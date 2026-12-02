@@ -20,15 +20,15 @@ typedef enum {
     UI_CONFIRM_RIDDLE,
     UI_SKIP_RIDDLE,
     UI_RIDDLE_WRONG,
-    UI_STORY_NEXT,   // I added these
-    UI_STORY_SKIP,
-
     UI_CUTSCENE_PREV,
     UI_CUTSCENE_NEXT,
     UI_CUTSCENE_SKIP
 } UIAction;
 
 #define CUTSCENE_PAGES 5
+#define CUTSCENE_INTRO 0
+#define CUTSCENE_FINALE 1
+#define NUM_CUTSCENES 2
 
 void unloadTitleArt(void);
 void selectRandomRiddle(void);
@@ -41,17 +41,9 @@ void drawEndScreen(const GameState *game);
 void drawRiddleScreen(int selected_answer, const char *feedback);
 int getClickedVial(const GameState *game);
 UIAction getMenuAction(void);
-UIAction drawCutscene(int page);
+UIAction drawCutscene(int cutscene, int page);
 UIAction getGameAction(void);
 UIAction getEndAction(bool won);
 UIAction getRiddleAction(int *selected_answer);
-
-//for the storyline
-void initStoryAssets(void);
-void unloadStoryAssets(void);
-void drawStoryScreen(int slideIndex, int visibleChars);
-int getStorySlideCount(void);
-int getStorySlideTextLength(int slideIndex);
-UIAction getStoryAction(void);
 
 #endif

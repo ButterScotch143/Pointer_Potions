@@ -7,7 +7,6 @@
 #include "game.h"
 #include "ui.h"
 #include "storage.h"
-#include "host.h"
 
 typedef enum {
     SCREEN_MENU,
@@ -36,6 +35,7 @@ int main(void)
     ScreenState screen = SCREEN_MENU;
 
     int cutscenePage = 0;
+    int cutsceneId = CUTSCENE_INTRO;
 
     int selectedVial = -1;
     int hintFrom = -1;
@@ -55,23 +55,9 @@ int main(void)
 
     init_game(&game, 1);
 
-    HostActor gameHost;
-    InitHost(&gameHost, 50, 500);
-
     while (!WindowShouldClose())
     {
         float dt = GetFrameTime();
-
-        //host
-        if (screen == SCREEN_GAME)
-        {
-            UpdateHost(&gameHost, dt);
-        }
-
-        //idkwhatthisis
-        gameHost.slideInY = 100.0f;
-        SetHostReaction(&gameHost, HOST_IDLE, "Let's sort these potions!");
-        screen = SCREEN_GAME;
 
         // Pour animation
         if (screen == SCREEN_GAME && animTimer > 0)
@@ -83,22 +69,15 @@ int main(void)
                 animTimer = 0;
 
                 if (makeMove(&game, animFrom, animTo))
+                {
+                    strcpy(message, "Potion transferred!");
+
+                    saveGameState(&game, saveFile);
+
+                    if (game.is_game_over)
                     {
-                        strcpy(message, "Potion transferred!");
-
-                        if (game.moves_remaining <= 3) {
-                                SetHostReaction(&gameHost, HOST_WORRIED, "Hurry! Very few moves left!");
-                                } else {
-                                SetHostReaction(&gameHost, HOST_HAPPY, "Great pour!");
-                                }
-
-                        saveGameState(&game, saveFile);
-
-                        if (game.is_game_over)
-                                {
-                                    screen = SCREEN_END;
-                                }
-                        }
+                        screen = SCREEN_END;
+                    }
                 }
 
                 selectedVial = -1;
@@ -130,6 +109,8 @@ int main(void)
 
                 strcpy(message, "Select a source vial, then a destination.");
 
+                cutsceneId = CUTSCENE_INTRO;
+                cutscenePage = 0;
                 screen = SCREEN_CUTSCENE;
             }
             else if (action == UI_CONTINUE)
@@ -180,10 +161,10 @@ int main(void)
             }
         }
 
-        // Intro cutscene
+        // cutscene stuff
         else if (screen == SCREEN_CUTSCENE)
         {
-            UIAction action = drawCutscene(cutscenePage);
+            UIAction action = drawCutscene(cutsceneId, cutscenePage);
 
             if (action == UI_CUTSCENE_NEXT)
             {
@@ -221,8 +202,6 @@ int main(void)
                 animFrom,
                 animTo
             );
-
-            DrawHost(&gameHost);
 
             // Do not accept another move while pouring
             if (animTimer <= 0)
@@ -500,7 +479,16 @@ int main(void)
 
                 saveGameState(&game, saveFile);
 
-                screen = SCREEN_GAME;
+                if (nextLevel == MAX_LEVELS)
+                {
+                    cutsceneId = CUTSCENE_FINALE;
+                    cutscenePage = 0;
+                    screen = SCREEN_CUTSCENE;
+                }
+                else
+                {
+                    screen = SCREEN_GAME;
+                }
             }
             else if (action == UI_MENU)
             {

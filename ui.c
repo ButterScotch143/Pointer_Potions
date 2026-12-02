@@ -22,15 +22,29 @@ static const Color MUTED = {174, 163, 194, 255};
 static Texture2D titleArt;
 static bool titleArtLoaded = false;
 
-static Texture2D cutsceneTex[CUTSCENE_PAGES];
-static bool cutsceneLoaded = false;
+static Texture2D cutsceneTex[NUM_CUTSCENES][CUTSCENE_PAGES];
+static bool cutsceneLoaded[NUM_CUTSCENES] = { false, false };
 
-static const char *cutsceneText[CUTSCENE_PAGES] = {
-    "It was a quiet, peaceful night...",
-    "Inside a tower, a wizard was busy with their work...",
-    "They were experimenting with different magical recipes for their potions.",
-    "Everything was going smoothly, until...",
-    ""
+static const char *cutsceneFolder[NUM_CUTSCENES] = {
+    "introCutscene",
+    "finaleCutscene"
+};
+
+static const char *cutsceneText[NUM_CUTSCENES][CUTSCENE_PAGES] = {
+    {   // introduction
+        "It was a quiet, peaceful night...",
+        "Inside a tower, a wizard was busy with their work...",
+        "They were experimenting with different magical recipes for their potions.",
+        "Everything was going smoothly, until...",
+        ""
+    },
+    {   // cutscene before the final level
+        "While trying to clean up all the potions, a magic spell suddenly triggered in one of the vials!",
+        "What is this... it created a summoning circle on the ceiling...?",
+        "What?! A demon came out of the circle?!",
+        "Why on earth did that spell summon a demon?! This isn't supposed to happen!!!",
+        "There's no choice... the wizard must fight the demon using spells!"
+    }
 };
 
 /* -------------------------------------------------
@@ -1014,37 +1028,71 @@ int getClickedVial(const GameState *game)
 }
 
 /* -------------------------------------------------
-   INTRODUCTION CUTSCENE
+    CUTSCENES
 ------------------------------------------------- */
-UIAction drawCutscene(int page)
+
+static void drawCaption(const char *text, int y)
 {
-    if (!cutsceneLoaded)
+    int fs = 26;
+    int maxW = 1100;
+    int tw = MeasureText(text, fs);
+
+    if (tw <= maxW)
+    {
+        DrawText(text, (SCREEN_W - tw) / 2, y, fs, CREAM);
+        return;
+    }
+
+    int len = (int)strlen(text);
+    int split = -1, bestDist = len;
+    for (int i = 0; i < len; i++)
+    {
+        if (text[i] != ' ') continue;
+        int d = i - len / 2;
+        if (d < 0) d = -d;
+        if (d < bestDist) { bestDist = d; split = i; }
+    }
+
+    if (split < 0)
+    {
+        DrawText(text, (SCREEN_W - tw) / 2, y, fs, CREAM);
+        return;
+    }
+
+    char line1[256];
+    snprintf(line1, sizeof(line1), "%.*s", split, text);
+    const char *line2 = text + split + 1;
+
+    DrawText(line1, (SCREEN_W - MeasureText(line1, fs)) / 2, y, fs, CREAM);
+    DrawText(line2, (SCREEN_W - MeasureText(line2, fs)) / 2, y + fs + 6, fs, CREAM);
+}
+
+UIAction drawCutscene(int cutscene, int page)
+{
+    if (!cutsceneLoaded[cutscene])
     {
         for (int i = 0; i < CUTSCENE_PAGES; i++)
         {
-            char path[128];
-            sprintf(path, "DrawnAssets/introCutscene/introCutscene_%02d.png", i + 1);
-            cutsceneTex[i] = LoadTexture(path);
-            SetTextureFilter(cutsceneTex[i], TEXTURE_FILTER_BILINEAR);  // smoother when shrunk
+            char path[160];
+            sprintf(path, "DrawnAssets/%s/%s_%02d.png",
+                    cutsceneFolder[cutscene], cutsceneFolder[cutscene], i + 1);
+            cutsceneTex[cutscene][i] = LoadTexture(path);
+            SetTextureFilter(cutsceneTex[cutscene][i], TEXTURE_FILTER_BILINEAR);
         }
-        cutsceneLoaded = true;
+        cutsceneLoaded[cutscene] = true;
     }
 
     ClearBackground(BG);
 
-    float scale = 0.9f;
-    float imgW  = cutsceneTex[page].width * scale;
-    float imgX  = (SCREEN_W - imgW) / 2.0f;
-    float imgY  = 10.0f;
-    DrawTextureEx(cutsceneTex[page], (Vector2){ imgX, imgY }, 0.0f, scale, WHITE);
+    Texture2D tex = cutsceneTex[cutscene][page];
+    float scale = 0.8f;
+    float imgX = (SCREEN_W - tex.width * scale) / 2.0f;
+    float imgY = 10.0f;
+    DrawTextureEx(tex, (Vector2){ imgX, imgY }, 0.0f, scale, WHITE);
 
-    const char *text = cutsceneText[page];
+    const char *text = cutsceneText[cutscene][page];
     if (text[0] != '\0')
-    {
-        int fs = 26;
-        int tw = MeasureText(text, fs);
-        DrawText(text, (SCREEN_W - tw) / 2, 595, fs, CREAM);
-    }
+        drawCaption(text, 582);
 
     const char *counter = TextFormat("%d / %d", page + 1, CUTSCENE_PAGES);
     DrawText(counter, (SCREEN_W - MeasureText(counter, 14)) / 2, 703, 14, MUTED);
@@ -1054,14 +1102,14 @@ UIAction drawCutscene(int page)
     if (page > 0 && button((Rectangle){40, 655, 140, 40}, "BACK", false))
         result = UI_CUTSCENE_PREV;
 
-    if (button((Rectangle){1100, 25, 140, 40}, "SKIP", false))
-        result = UI_CUTSCENE_SKIP;
-
     const char *nextLabel = (page == CUTSCENE_PAGES - 1) ? "BEGIN" : "NEXT";
     if (button((Rectangle){1100, 655, 140, 40}, nextLabel, true))
         result = UI_CUTSCENE_NEXT;
 
-    // Keyboard shortcuts (ESC is deliberately not used: raylib closes the window on it)
+    if (button((Rectangle){1100, 25, 140, 40}, "SKIP", false))
+        result = UI_CUTSCENE_SKIP;
+
+    //Should we keep the ability to go thru th epages with keys? If not then I guess we can delete these
     if (IsKeyPressed(KEY_RIGHT) || IsKeyPressed(KEY_SPACE) || IsKeyPressed(KEY_ENTER))
         result = UI_CUTSCENE_NEXT;
     if (page > 0 && IsKeyPressed(KEY_LEFT))
