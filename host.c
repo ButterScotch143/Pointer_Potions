@@ -5,7 +5,7 @@ static Texture2D hostTextures[4];
 static bool texturesLoaded = false;
 
 static const char *texturePaths[4] = {
-    "assets/wizard_idle.png", //replace these pictures later once we've had in na
+    "assets/wizard_idle.png",
     "assets/wizard_happy.png",
     "assets/wizard_worried.png",
     "assets/wizard_happy.png"
@@ -50,29 +50,36 @@ void DrawHost(const HostActor *host) {
     Texture2D tex = hostTextures[host->mood];
 
     if (tex.id > 0) {
-        // Draw your actual wizard PNG once your groupmates upload it
         DrawTexture(tex, (int)drawX, (int)drawY, WHITE);
     } else {
-        // Temporary placeholder badge until the PNGs are added to assets/
         Color badgeColor = (host->mood == HOST_WORRIED) ? (Color){235, 76, 91, 255}
                          : (host->mood == HOST_HAPPY)   ? (Color){80, 200, 120, 255}
                          :                                (Color){239, 190, 91, 255};
 
-        DrawCircle((int)drawX + 60, (int)drawY + 75, 50, badgeColor);
-        DrawCircleLines((int)drawX + 60, (int)drawY + 75, 50, WHITE);
-        DrawText("WIZARD", (int)drawX + 26, (int)drawY + 67, 16, (Color){18, 16, 35, 255});
+        DrawCircle((int)drawX + 60, (int)drawY + 70, 46, badgeColor);
+        DrawCircleLines((int)drawX + 60, (int)drawY + 70, 46, WHITE);
+        DrawText("WIZARD", (int)drawX + 26, (int)drawY + 62, 16, (Color){18, 16, 35, 255});
     }
 
-    // Speech bubble still renders normally!
+    // Speech bubble drawn above the host, in front of all UI panels
     if (host->commentDisplayTimer > 0.0f && strlen(host->currentComment) > 0) {
-        float bubbleX = drawX + 120.0f;
-        float bubbleY = drawY - 60.0f;
-        int textW = MeasureText(host->currentComment, 20);
+        int fontSize = 18;
+        int textW = MeasureText(host->currentComment, fontSize);
+        float boxW = (float)textW + 28.0f;
+        float boxH = 42.0f;
 
-        Rectangle bubbleRect = { bubbleX, bubbleY, (float)textW + 30.0f, 50.0f };
-        DrawRectangleRounded(bubbleRect, 0.3f, 10, (Color){35, 29, 59, 230});
-        DrawRectangleRoundedLines(bubbleRect, 0.3f, 10, (Color){239, 190, 91, 200});
-        DrawText(host->currentComment, (int)bubbleX + 15, (int)bubbleY + 15, 20, WHITE);
+        float bubbleX = drawX + 12.0f;
+        float bubbleY = drawY - 32.0f;
+
+        // Keep bubble inside the 1280px screen width
+        if (bubbleX + boxW > 1260.0f) {
+            bubbleX = 1260.0f - boxW;
+        }
+
+        Rectangle bubbleRect = { bubbleX, bubbleY, boxW, boxH };
+        DrawRectangleRounded(bubbleRect, 0.3f, 10, (Color){28, 22, 48, 245});
+        DrawRectangleRoundedLines(bubbleRect, 0.3f, 10, (Color){239, 190, 91, 255});
+        DrawText(host->currentComment, (int)bubbleX + 14, (int)bubbleY + 12, fontSize, WHITE);
     }
 }
 
