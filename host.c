@@ -5,10 +5,10 @@ static Texture2D hostTextures[4];
 static bool texturesLoaded = false;
 
 static const char *texturePaths[4] = {
-    "assets/wizard_idle.png",
-    "assets/wizard_happy.png",
-    "assets/wizard_worried.png",
-    "assets/wizard_happy.png"
+    "DrawnAssets/wizardMood/wizard_idle.png",
+    "DrawnAssets/wizardMood/wizard_happy.png",
+    "DrawnAssets/wizardMood/wizard_worried.png",
+    "DrawnAssets/wizardMood/wizard_happy.png"
 };
 
 void init_host(HostActor *host, float x, float y) {
