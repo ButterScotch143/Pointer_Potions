@@ -49,9 +49,25 @@ static const char *cutsceneText[2][CUTSCENE_PAGES] = {
 /* -------------------------------------------------
    FOR IMAGE ASSETS & CUTSCENES
 ------------------------------------------------- */
-void unload_title_art(void)
+void unload_asset_art(void)
 {
-    if (titleArtLoaded) UnloadTexture(titleArt);
+    if (titleArtLoaded)
+    {
+        UnloadTexture(titleArt);
+        titleArtLoaded = false;
+    }
+
+    if (cutsceneLoaded)
+    {
+        for (int i = 0; i < CUTSCENE_PAGES; i++) UnloadTexture(cutsceneTex[i]);
+        cutsceneLoaded = false;
+    }
+
+    if (finaleLoaded)
+    {
+        for (int i = 0; i < CUTSCENE_PAGES; i++) UnloadTexture(finaleTex[i]);
+        finaleLoaded = false;
+    }
 }
 
 

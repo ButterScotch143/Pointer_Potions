@@ -552,7 +552,7 @@ int main(void)
     // Save before closing
     save_game_state(&game, saveFile);
 
-    unload_title_art();
+    unload_asset_art();
 
     CloseWindow();
 

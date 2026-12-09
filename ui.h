@@ -30,7 +30,7 @@ typedef enum {
 
 #define CUTSCENE_PAGES 5
 
-void unload_title_art(void);
+void unload_asset_art(void);
 void select_random_riddle(void);
 void draw_main_menu(void);
 void draw_instructions(void);
@@ -45,13 +45,5 @@ UIAction draw_cutscene(int page, bool finale);
 UIAction get_game_action(void);
 UIAction get_end_action(bool won);
 UIAction get_riddle_action(int *selected_answer);
-
-//for the storyline
-void init_story_assets(void);
-void unload_story_assets(void);
-void draw_story_screen(int slideIndex, int visibleChars);
-int get_story_slide_count(void);
-int get_story_slide_text_length(int slideIndex);
-UIAction get_story_action(void);
 
 #endif
