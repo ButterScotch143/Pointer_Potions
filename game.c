@@ -108,7 +108,6 @@ int main(void)
                 animFrom = -1;
                 animTo = -1;
             }
-        }
 
         BeginDrawing();
 
