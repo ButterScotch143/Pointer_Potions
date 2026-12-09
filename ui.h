@@ -30,28 +30,28 @@ typedef enum {
 
 #define CUTSCENE_PAGES 5
 
-void unloadTitleArt(void);
-void selectRandomRiddle(void);
-void drawMainMenu(void);
-void drawInstructions(void);
-void drawGameScreen(const GameState *game, int selected_vial,
+void unload_title_art(void);
+void select_random_riddle(void);
+void draw_main_menu(void);
+void draw_instructions(void);
+void draw_game_screen(const GameState *game, int selected_vial,
                     int hint_from, int hint_to, const char *message,
                     float animation_progress, int anim_from, int anim_to);
-void drawEndScreen(const GameState *game);
-void drawRiddleScreen(int selected_answer, const char *feedback);
-int getClickedVial(const GameState *game);
-UIAction getMenuAction(void);
-UIAction drawCutscene(int page);
-UIAction getGameAction(void);
-UIAction getEndAction(bool won);
-UIAction getRiddleAction(int *selected_answer);
+void draw_end_screen(const GameState *game);
+void draw_riddle_screen(int selected_answer, const char *feedback);
+int get_clicked_vial(const GameState *game);
+UIAction get_menu_action(void);
+UIAction draw_cutscene(int page);
+UIAction get_game_action(void);
+UIAction get_end_action(bool won);
+UIAction get_riddle_action(int *selected_answer);
 
 //for the storyline
-void initStoryAssets(void);
-void unloadStoryAssets(void);
-void drawStoryScreen(int slideIndex, int visibleChars);
-int getStorySlideCount(void);
-int getStorySlideTextLength(int slideIndex);
-UIAction getStoryAction(void);
+void init_story_assets(void);
+void unload_story_assets(void);
+void draw_story_screen(int slideIndex, int visibleChars);
+int get_story_slide_count(void);
+int get_story_slide_text_length(int slideIndex);
+UIAction get_story_action(void);
 
 #endif

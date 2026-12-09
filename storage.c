@@ -3,7 +3,7 @@
 #include "storage.h"
 
 /* SAVE GAME */
-bool saveGameState(
+bool save_game_state(
     const GameState *game,
     const char *filename
 )
@@ -29,7 +29,7 @@ bool saveGameState(
 }
 
 /* VALIDATE SAVE DATA */
-static bool validateGame(const GameState *game)
+static bool validate_game(const GameState *game)
 {
     if (!game)
         return false;
@@ -93,7 +93,7 @@ static bool validateGame(const GameState *game)
 }
 
 /* LOAD GAME */
-bool loadGameState(
+bool load_game_state(
     GameState *game,
     const char *filename
 )
@@ -120,7 +120,7 @@ bool loadGameState(
     if (read_count != 1)
         return false;
 
-    if (!validateGame(&temp))
+    if (!validate_game(&temp))
         return false;
 
     *game = temp;
@@ -129,7 +129,7 @@ bool loadGameState(
 }
 
 /* RECORD HIGH SCORE */
-void recordHighScore(
+void record_highscore(
     const char *player_name,
     int score
 )

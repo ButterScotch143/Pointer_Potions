@@ -18,9 +18,9 @@ typedef struct {
     float slideInY;
 } HostActor;
 
-void InitHost(HostActor *host, float x, float y);
-void UpdateHost(HostActor *host, float dt);
-void DrawHost(const HostActor *host);
-void SetHostReaction(HostActor *host, HostMood mood, const char *comment);
+void init_host(HostActor *host, float x, float y);
+void update_host(HostActor *host, float dt);
+void draw_host(const HostActor *host);
+void set_host_reaction(HostActor *host, HostMood mood, const char *comment);
 
 #endif

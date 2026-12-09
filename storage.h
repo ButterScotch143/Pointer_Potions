@@ -4,8 +4,8 @@
 #include <stdbool.h>
 #include "game.h"
 
-bool saveGameState(const GameState *game, const char *filename);
-bool loadGameState(GameState *game, const char *filename);
-void recordHighScore(const char *player_name, int score);
+bool save_game_state(const GameState *game, const char *filename);
+bool load_game_state(GameState *game, const char *filename);
+void record_highscore(const char *player_name, int score);
 
 #endif

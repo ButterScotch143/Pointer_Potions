@@ -36,7 +36,7 @@ static const char *cutsceneText[CUTSCENE_PAGES] = {
 /* -------------------------------------------------
    FOR IMAGE ASSETS & CUTSCENES
 ------------------------------------------------- */
-void unloadTitleArt(void)
+void unload_title_art(void)
 {
     if (titleArtLoaded) UnloadTexture(titleArt);
 }
@@ -115,7 +115,7 @@ static const Riddle riddles[] = {
 
 static int currentRiddle = 0;
 
-void selectRandomRiddle(void)
+void select_random_riddle(void)
 {
     currentRiddle = rand() % RIDDLE_COUNT;
 }
@@ -134,7 +134,7 @@ static const Color POTION_COLORS[] = {
     {238, 132, 65, 255}
 };
 
-static Color potionColor(int id)
+static Color potion_color(int id)
 {
     if (id < 1 || id > 6)
         return LIGHTGRAY;
@@ -146,7 +146,7 @@ static Color potionColor(int id)
    BACKGROUND
 ------------------------------------------------- */
 
-static void drawBackground(void)
+static void draw_background(void)
 {
     ClearBackground(BG);
 
@@ -165,7 +165,7 @@ static void drawBackground(void)
     DrawRectangle(0, SCREEN_H - 5, SCREEN_W, 5, PANEL);
 }
 
-static void drawPanel(Rectangle r)
+static void draw_panel(Rectangle r)
 {
     DrawRectangleRounded(r, 0.06f, 12, PANEL);
 
@@ -224,7 +224,7 @@ static bool button(Rectangle r, const char *label, bool highlighted)
    TITLES
 ------------------------------------------------- */
 
-static void titleText(const char *subtitle)
+static void title_text(const char *subtitle)
 {
     const char *title = "POINTER POTIONS";
 
@@ -253,14 +253,14 @@ static void titleText(const char *subtitle)
    VIAL POSITION
 ------------------------------------------------- */
 
-static float getVialSpacing(int n)
+static float get_vial_spacing(int n)
 {
     return (n <= 4) ? 65.0f : 30.0f;
 }
 
-static float getVialStartX(int n)
+static float get_vial_start_x(int n)
 {
-    float spacing = getVialSpacing(n);
+    float spacing = get_vial_spacing(n);
     float total = n * VIAL_W + (n - 1) * spacing;
 
     return (SCREEN_W - total) / 2.0f;
@@ -270,7 +270,7 @@ static float getVialStartX(int n)
    VIAL DRAWING
 ------------------------------------------------- */
 
-static void drawVial(
+static void draw_vial(
     const Vial *vial,
     int index,
     float x,
@@ -322,7 +322,7 @@ static void drawVial(
             liquidH - 2
         };
 
-        Color liquidColor = potionColor(vial->slots[slot]);
+        Color liquidColor = potion_color(vial->slots[slot]);
 
         DrawRectangleRounded(
             liquid,
@@ -418,9 +418,9 @@ static void drawVial(
    MAIN MENU
 ------------------------------------------------- */
 
-void drawMainMenu(void)
+void draw_main_menu(void)
 {
-    drawBackground();
+    draw_background();
 
     if (!titleArtLoaded)
     {
@@ -446,7 +446,7 @@ void drawMainMenu(void)
         380, 215, 22, MUTED
     );
 
-    drawPanel((Rectangle){415, 245, 450, 390});
+    draw_panel((Rectangle){415, 245, 450, 390});
 
     float x = 465;
     float y = 280;
@@ -488,13 +488,13 @@ void drawMainMenu(void)
    INSTRUCTIONS
 ------------------------------------------------- */
 
-void drawInstructions(void)
+void draw_instructions(void)
 {
-    drawBackground();
+    draw_background();
 
-    titleText("HOW TO PLAY");
+    title_text("HOW TO PLAY");
 
-    drawPanel((Rectangle){190, 175, 900, 415});
+    draw_panel((Rectangle){190, 175, 900, 415});
 
     const char *lines[] = {
         "01   Select a vial, then select a destination vial.",
@@ -533,7 +533,7 @@ void drawInstructions(void)
    LIQUID POURING ANIMATION
 ------------------------------------------------- */
 
-static void drawLiquidStream(
+static void draw_liquid_stream(
     float sx,
     float sy,
     float tx,
@@ -641,7 +641,7 @@ static void drawLiquidStream(
    GAME SCREEN
 ------------------------------------------------- */
 
-void drawGameScreen(
+void draw_game_screen(
     const GameState *game,
     int selected_vial,
     int hint_from,
@@ -652,7 +652,7 @@ void drawGameScreen(
     int anim_to
 )
 {
-    drawBackground();
+    draw_background();
 
     // Header
     DrawText("POINTER POTIONS", 45, 25, 30, UI_GOLD);
@@ -678,12 +678,12 @@ void drawGameScreen(
     );
 
     // Game board
-    drawPanel((Rectangle){65, 145, 1150, 340});
+    draw_panel((Rectangle){65, 145, 1150, 340});
 
     int n = game->num_vials;
 
-    float spacing = getVialSpacing(n);
-    float startX = getVialStartX(n);
+    float spacing = get_vial_spacing(n);
+    float startX = get_vial_start_x(n);
 
     // Draw all vials
     for (int i = 0; i < n; i++) {
@@ -691,7 +691,7 @@ void drawGameScreen(
         bool hinted =
             (i == hint_from || i == hint_to) && hint_from >= 0;
 
-        drawVial(
+        draw_vial(
             &game->vials[i],
             i,
             startX + i * (VIAL_W + spacing),
@@ -722,7 +722,7 @@ void drawGameScreen(
 
         if (top >= 0 && top < VIAL_CAPACITY) {
 
-            Color liquidColor = potionColor(
+            Color liquidColor = potion_color(
                 game->vials[anim_from].slots[top]
             );
 
@@ -732,7 +732,7 @@ void drawGameScreen(
             float targetX = tx - direction * 5.0f;
             float targetY = VIAL_Y + 12.0f;
 
-            drawLiquidStream(
+            draw_liquid_stream(
                 sourceX,
                 sourceY,
                 targetX,
@@ -813,17 +813,17 @@ void drawGameScreen(
    END SCREEN
 ------------------------------------------------- */
 
-void drawEndScreen(const GameState *game)
+void draw_end_screen(const GameState *game)
 {
-    drawBackground();
+    draw_background();
 
-    titleText(
+    title_text(
         game->is_won
             ? "POTION MASTERED!"
             : "THE MIXTURE FAILED"
     );
 
-    drawPanel((Rectangle){320, 185, 640, 430});
+    draw_panel((Rectangle){320, 185, 640, 430});
 
     const char *line = game->is_won
         ? "Every potion has found its proper color."
@@ -893,16 +893,16 @@ void drawEndScreen(const GameState *game)
    RIDDLE SCREEN
 ------------------------------------------------- */
 
-void drawRiddleScreen(
+void draw_riddle_screen(
     int selected_answer,
     const char *feedback
 )
 {
-    drawBackground();
+    draw_background();
 
-    titleText("THE ALCHEMIST'S RIDDLE");
+    title_text("THE ALCHEMIST'S RIDDLE");
 
-    drawPanel((Rectangle){230, 180, 820, 400});
+    draw_panel((Rectangle){230, 180, 820, 400});
 
     const Riddle *riddle = &riddles[currentRiddle];
 
@@ -981,15 +981,15 @@ void drawRiddleScreen(
    VIAL CLICK DETECTION
 ------------------------------------------------- */
 
-int getClickedVial(const GameState *game)
+int get_clicked_vial(const GameState *game)
 {
     if (!IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
         return -1;
 
     int n = game->num_vials;
 
-    float spacing = getVialSpacing(n);
-    float startX = getVialStartX(n);
+    float spacing = get_vial_spacing(n);
+    float startX = get_vial_start_x(n);
 
     for (int i = 0; i < n; i++) {
 
@@ -1016,7 +1016,7 @@ int getClickedVial(const GameState *game)
 /* -------------------------------------------------
    INTRODUCTION CUTSCENE
 ------------------------------------------------- */
-UIAction drawCutscene(int page)
+UIAction draw_cutscene(int page)
 {
     if (!cutsceneLoaded)
     {
@@ -1074,7 +1074,7 @@ UIAction drawCutscene(int page)
    MENU ACTIONS
 ------------------------------------------------- */
 
-UIAction getMenuAction(void)
+UIAction get_menu_action(void)
 {
     float x = 465;
     float y = 280;
@@ -1101,7 +1101,7 @@ UIAction getMenuAction(void)
    GAME ACTIONS
 ------------------------------------------------- */
 
-UIAction getGameAction(void)
+UIAction get_game_action(void)
 {
     float bx = 179;
     float by = 565;
@@ -1131,7 +1131,7 @@ UIAction getGameAction(void)
    END SCREEN ACTIONS
 ------------------------------------------------- */
 
-UIAction getEndAction(bool won)
+UIAction get_end_action(bool won)
 {
     if (won) {
 
@@ -1157,7 +1157,7 @@ UIAction getEndAction(bool won)
    RIDDLE ACTIONS
 ------------------------------------------------- */
 
-UIAction getRiddleAction(int *selected_answer)
+UIAction get_riddle_action(int *selected_answer)
 {
     const Rectangle answers[4] = {
         {330, 375, 280, 50},

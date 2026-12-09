@@ -56,8 +56,8 @@ int main(void)
     init_game(&game, 1);
 
     HostActor gameHost;
-    InitHost(&gameHost, 20, 495);
-    SetHostReaction(&gameHost, HOST_IDLE, "Let's sort these potions!");
+    init_host(&gameHost, 20, 495);
+    set_host_reaction(&gameHost, HOST_IDLE, "Let's sort these potions!");
 
     while (!WindowShouldClose())
     {
@@ -65,7 +65,7 @@ int main(void)
 
         if (screen == SCREEN_GAME)
         {
-            UpdateHost(&gameHost, dt);
+            update_host(&gameHost, dt);
         }
 
         // Pour animation
@@ -77,28 +77,28 @@ int main(void)
             {
                 animTimer = 0;
 
-                if (makeMove(&game, animFrom, animTo))
+                if (make_move(&game, animFrom, animTo))
                 {
                     strcpy(message, "Potion transferred!");
 
                     if (game.is_won)
                     {
-                        SetHostReaction(&gameHost, HOST_VICTORY, "Magnificent! All potions sorted!");
+                        set_host_reaction(&gameHost, HOST_VICTORY, "Magnificent! All potions sorted!");
                     }
                     else if (game.is_game_over)
                     {
-                        SetHostReaction(&gameHost, HOST_WORRIED, "Oh no, out of moves!");
+                        set_host_reaction(&gameHost, HOST_WORRIED, "Oh no, out of moves!");
                     }
                     else if (game.moves_remaining <= 3)
                     {
-                        SetHostReaction(&gameHost, HOST_WORRIED, "Hurry! Very few moves left!");
+                        set_host_reaction(&gameHost, HOST_WORRIED, "Hurry! Very few moves left!");
                     }
                     else
                     {
-                        SetHostReaction(&gameHost, HOST_HAPPY, "Great pour!");
+                        set_host_reaction(&gameHost, HOST_HAPPY, "Great pour!");
                     }
 
-                    saveGameState(&game, saveFile);
+                    save_game_state(&game, saveFile);
 
                     if (game.is_game_over)
                     {
@@ -120,9 +120,9 @@ int main(void)
         // Main menu
         if (screen == SCREEN_MENU)
         {
-            drawMainMenu();
+            draw_main_menu();
 
-            UIAction action = getMenuAction();
+            UIAction action = get_menu_action();
 
             if (action == UI_NEW_GAME)
             {
@@ -135,13 +135,13 @@ int main(void)
                 cutscenePage = 0;
 
                 strcpy(message, "Select a source vial, then a destination.");
-                SetHostReaction(&gameHost, HOST_IDLE, "Let's sort these potions!");
+                set_host_reaction(&gameHost, HOST_IDLE, "Let's sort these potions!");
 
                 screen = SCREEN_CUTSCENE;
             }
             else if (action == UI_CONTINUE)
             {
-                if (loadGameState(&game, saveFile))
+                if (load_game_state(&game, saveFile))
                 {
                     memset(&undo, 0, sizeof(undo));
 
@@ -150,7 +150,7 @@ int main(void)
                     hintTo = -1;
 
                     strcpy(message, "Saved game loaded.");
-                    SetHostReaction(&gameHost, HOST_HAPPY, "Welcome back to the lab!");
+                    set_host_reaction(&gameHost, HOST_HAPPY, "Welcome back to the lab!");
 
                     if (game.is_game_over)
                         screen = SCREEN_END;
@@ -175,7 +175,7 @@ int main(void)
         // Instructions
         else if (screen == SCREEN_INSTRUCTIONS)
         {
-            drawInstructions();
+            draw_instructions();
 
             if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
             {
@@ -191,14 +191,14 @@ int main(void)
         // Intro cutscene
         else if (screen == SCREEN_CUTSCENE)
         {
-            UIAction action = drawCutscene(cutscenePage);
+            UIAction action = draw_cutscene(cutscenePage);
 
             if (action == UI_CUTSCENE_NEXT)
             {
                 cutscenePage++;
                 if (cutscenePage >= CUTSCENE_PAGES)
                 {
-                    SetHostReaction(&gameHost, HOST_IDLE, "Let's sort these potions!");
+                    set_host_reaction(&gameHost, HOST_IDLE, "Let's sort these potions!");
                     screen = SCREEN_GAME;
                 }
             }
@@ -208,7 +208,7 @@ int main(void)
             }
             else if (action == UI_CUTSCENE_SKIP)
             {
-                SetHostReaction(&gameHost, HOST_IDLE, "Let's sort these potions!");
+                set_host_reaction(&gameHost, HOST_IDLE, "Let's sort these potions!");
                 screen = SCREEN_GAME;
             }
         }
@@ -223,7 +223,7 @@ int main(void)
                 animationProgress = 1.0f - animTimer / animDuration;
             }
 
-            drawGameScreen(
+            draw_game_screen(
                 &game,
                 selectedVial,
                 hintFrom,
@@ -237,7 +237,7 @@ int main(void)
             // Do not accept another move while pouring
             if (animTimer <= 0)
             {
-                UIAction action = getGameAction();
+                UIAction action = get_game_action();
 
                 bool actionHandled = false;
 
@@ -247,7 +247,7 @@ int main(void)
                     actionHandled = true;
 
                     if (game.hints_remaining > 0 &&
-                        getHint(&game, &hintFrom, &hintTo))
+                        get_hint(&game, &hintFrom, &hintTo))
                     {
                         game.hints_remaining--;
 
@@ -258,12 +258,12 @@ int main(void)
                             hintFrom + 1,
                             hintTo + 1
                         );
-                        SetHostReaction(&gameHost, HOST_HAPPY, "Here's an alchemical tip!");
+                        set_host_reaction(&gameHost, HOST_HAPPY, "Here's an alchemical tip!");
                     }
                     else
                     {
                         strcpy(message, "No hints or valid moves available.");
-                        SetHostReaction(&gameHost, HOST_WORRIED, "No hints left!");
+                        set_host_reaction(&gameHost, HOST_WORRIED, "No hints left!");
                     }
                 }
 
@@ -272,16 +272,16 @@ int main(void)
                 {
                     actionHandled = true;
 
-                    if (undoMove(&game, &undo))
+                    if (undo_move(&game, &undo))
                     {
                         strcpy(message, "Last move reversed.");
-                        SetHostReaction(&gameHost, HOST_IDLE, "Rewinding time! Try again.");
+                        set_host_reaction(&gameHost, HOST_IDLE, "Rewinding time! Try again.");
 
                         selectedVial = -1;
                         hintFrom = -1;
                         hintTo = -1;
 
-                        saveGameState(&game, saveFile);
+                        save_game_state(&game, saveFile);
                     }
                     else
                     {
@@ -300,13 +300,13 @@ int main(void)
                         riddleGuessesLeft = 2;
                         riddleFeedback[0] = '\0';
 
-                        selectRandomRiddle();
+                        select_random_riddle();
                         screen = SCREEN_RIDDLE;
                     }
                     else
                     {
                         strcpy(message, "No more power-ups remaining in this level");
-                        SetHostReaction(&gameHost, HOST_WORRIED, "No power-ups left!");
+                        set_host_reaction(&gameHost, HOST_WORRIED, "No power-ups left!");
                     }
                 }
 
@@ -325,9 +325,9 @@ int main(void)
                     hintTo = -1;
 
                     strcpy(message, "Level restarted.");
-                    SetHostReaction(&gameHost, HOST_IDLE, "Fresh start! Let's sort!");
+                    set_host_reaction(&gameHost, HOST_IDLE, "Fresh start! Let's sort!");
 
-                    saveGameState(&game, saveFile);
+                    save_game_state(&game, saveFile);
                 }
 
                 // Return to menu
@@ -335,7 +335,7 @@ int main(void)
                 {
                     actionHandled = true;
 
-                    saveGameState(&game, saveFile);
+                    save_game_state(&game, saveFile);
 
                     selectedVial = -1;
                     hintFrom = -1;
@@ -347,7 +347,7 @@ int main(void)
                 // Select vials
                 if (!actionHandled && screen == SCREEN_GAME)
                 {
-                    int clicked = getClickedVial(&game);
+                    int clicked = get_clicked_vial(&game);
 
                     if (clicked >= 0)
                     {
@@ -370,7 +370,7 @@ int main(void)
                             else
                             {
                                 strcpy(message, "Choose a vial containing potion first.");
-                                SetHostReaction(&gameHost, HOST_IDLE, "Pick a vial with potion!");
+                                set_host_reaction(&gameHost, HOST_IDLE, "Pick a vial with potion!");
                             }
                         }
                         else if (selectedVial == clicked)
@@ -378,9 +378,9 @@ int main(void)
                             selectedVial = -1;
                             strcpy(message, "Selection cleared.");
                         }
-                        else if (isValidMove(&game, selectedVial, clicked))
+                        else if (is_valid_move(&game, selectedVial, clicked))
                         {
-                            saveUndoState(&game, &undo);
+                            save_undo_state(&game, &undo);
 
                             animFrom = selectedVial;
                             animTo = clicked;
@@ -399,34 +399,34 @@ int main(void)
                                 "Invalid target. Vial %d selected instead.",
                                 clicked + 1
                             );
-                            SetHostReaction(&gameHost, HOST_WORRIED, "Colors must match!");
+                            set_host_reaction(&gameHost, HOST_WORRIED, "Colors must match!");
                         }
                     }
                 }
             }
 
             // Draw host LAST so the wizard & speech bubble render in front of all buttons
-            DrawHost(&gameHost);
+            draw_host(&gameHost);
         }
 
         // Riddle screen
         else if (screen == SCREEN_RIDDLE)
         {
-            drawRiddleScreen(selectedAnswer, riddleFeedback);
+            draw_riddle_screen(selectedAnswer, riddleFeedback);
 
-            UIAction action = getRiddleAction(&selectedAnswer);
+            UIAction action = get_riddle_action(&selectedAnswer);
 
             if (action == UI_CONFIRM_RIDDLE)
             {
-                grantPowerup(&game);
+                grant_powerup(&game);
 
                 strcpy(riddleFeedback, "Correct! You earned five extra moves.");
                 strcpy(message, "Alchemy riddle solved: +5 moves!");
-                SetHostReaction(&gameHost, HOST_HAPPY, "Brilliant! +5 extra moves!");
+                set_host_reaction(&gameHost, HOST_HAPPY, "Brilliant! +5 extra moves!");
 
                 selectedVial = -1;
 
-                saveGameState(&game, saveFile);
+                save_game_state(&game, saveFile);
 
                 screen = SCREEN_GAME;
             }
@@ -446,7 +446,7 @@ int main(void)
                 else
                 {
                     game.powerups_remaining--;
-                    saveGameState(&game, saveFile);
+                    save_game_state(&game, saveFile);
 
                     snprintf(
                         message,
@@ -454,7 +454,7 @@ int main(void)
                         "Riddle failed! No power-up earned (%d attempts left).",
                         game.powerups_remaining
                     );
-                    SetHostReaction(&gameHost, HOST_WORRIED, "Tough riddle! Keep going!");
+                    set_host_reaction(&gameHost, HOST_WORRIED, "Tough riddle! Keep going!");
 
                     selectedAnswer = -1;
                     screen = SCREEN_GAME;
@@ -463,7 +463,7 @@ int main(void)
             else if (action == UI_SKIP_RIDDLE)
             {
                 game.powerups_remaining--;
-                saveGameState(&game, saveFile);
+                save_game_state(&game, saveFile);
 
                 snprintf(
                     message,
@@ -471,7 +471,7 @@ int main(void)
                     "Riddle abandoned! (%d attempts left)",
                     game.powerups_remaining
                 );
-                SetHostReaction(&gameHost, HOST_IDLE, "Back to sorting potions!");
+                set_host_reaction(&gameHost, HOST_IDLE, "Back to sorting potions!");
 
                 selectedAnswer = -1;
                 screen = SCREEN_GAME;
@@ -481,9 +481,9 @@ int main(void)
         // End screen
         else if (screen == SCREEN_END)
         {
-            drawEndScreen(&game);
+            draw_end_screen(&game);
 
-            UIAction action = getEndAction(game.is_won);
+            UIAction action = get_end_action(game.is_won);
 
             if (action == UI_RESTART)
             {
@@ -497,9 +497,9 @@ int main(void)
                 hintTo = -1;
 
                 strcpy(message, "Level restarted.");
-                SetHostReaction(&gameHost, HOST_IDLE, "Let's try this level again!");
+                set_host_reaction(&gameHost, HOST_IDLE, "Let's try this level again!");
 
-                saveGameState(&game, saveFile);
+                save_game_state(&game, saveFile);
 
                 screen = SCREEN_GAME;
             }
@@ -520,15 +520,15 @@ int main(void)
                 hintTo = -1;
 
                 strcpy(message, "New level started!");
-                SetHostReaction(&gameHost, HOST_HAPPY, "Onward to the next mixture!");
+                set_host_reaction(&gameHost, HOST_HAPPY, "Onward to the next mixture!");
 
-                saveGameState(&game, saveFile);
+                save_game_state(&game, saveFile);
 
                 screen = SCREEN_GAME;
             }
             else if (action == UI_MENU)
             {
-                saveGameState(&game, saveFile);
+                save_game_state(&game, saveFile);
 
                 selectedVial = -1;
 
@@ -540,9 +540,9 @@ int main(void)
     }
 
     // Save before closing
-    saveGameState(&game, saveFile);
+    save_game_state(&game, saveFile);
 
-    unloadTitleArt();
+    unload_title_art();
 
     CloseWindow();
 

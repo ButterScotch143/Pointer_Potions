@@ -11,7 +11,7 @@ static const char *texturePaths[4] = {
     "assets/wizard_happy.png"
 };
 
-void InitHost(HostActor *host, float x, float y) {
+void init_host(HostActor *host, float x, float y) {
     if (!texturesLoaded) {
         for (int i = 0; i < 4; i++) {
             hostTextures[i] = LoadTexture(texturePaths[i]);
@@ -26,7 +26,7 @@ void InitHost(HostActor *host, float x, float y) {
     host->currentComment[0] = '\0';
 }
 
-void UpdateHost(HostActor *host, float dt) {
+void update_host(HostActor *host, float dt) {
     if (host->slideInY > 0.0f) {
         host->slideInY -= dt * 300.0f;
         if (host->slideInY < 0.0f) host->slideInY = 0.0f;
@@ -41,7 +41,7 @@ void UpdateHost(HostActor *host, float dt) {
     }
 }
 
-void DrawHost(const HostActor *host) {
+void draw_host(const HostActor *host) {
     if (!texturesLoaded) return;
 
     float drawX = host->position.x;
@@ -83,7 +83,7 @@ void DrawHost(const HostActor *host) {
     }
 }
 
-void SetHostReaction(HostActor *host, HostMood mood, const char *comment) {
+void set_host_reaction(HostActor *host, HostMood mood, const char *comment) {
     host->mood = mood;
     strncpy(host->currentComment, comment, sizeof(host->currentComment) - 1);
     host->currentComment[sizeof(host->currentComment) - 1] = '\0';

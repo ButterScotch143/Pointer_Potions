@@ -55,38 +55,38 @@ int getLevelMoveLimit(int level);
 
 void init_game(GameState *game, int level);
 
-bool isValidMove(
+bool is_valid_move(
     const GameState *game,
     int from_vial,
     int to_vial
 );
 
-bool makeMove(
+bool make_move(
     GameState *game,
     int from_vial,
     int to_vial
 );
 
-bool checkWinCondition(const GameState *game);
+bool check_win_condition(const GameState *game);
 
-bool getHint(
+bool get_hint(
     const GameState *game,
     int *from_vial,
     int *to_vial
 );
 
 /* UNDO FUNCTIONS */
-void saveUndoState(
+void save_undo_state(
     const GameState *game,
     UndoState *undo
 );
 
-bool undoMove(
+bool undo_move(
     GameState *game,
     UndoState *undo
 );
 
 /* POWER-UP */
-void grantPowerup(GameState *game);
+void grant_powerup(GameState *game);
 
 #endif

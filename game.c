@@ -78,7 +78,7 @@ void init_game(GameState *game, int level)
 }
 
 /* VALIDATE MOVE */
-bool isValidMove(
+bool is_valid_move(
     const GameState *game,
     int from_vial,
     int to_vial
@@ -137,7 +137,7 @@ bool isValidMove(
 }
 
 /* CHECK VICTORY */
-bool checkWinCondition(const GameState *game)
+bool check_win_condition(const GameState *game)
 {
     if (!game)
         return false;
@@ -170,13 +170,13 @@ bool checkWinCondition(const GameState *game)
 }
 
 /* MAKE MOVE */
-bool makeMove(
+bool make_move(
     GameState *game,
     int from_vial,
     int to_vial
 )
 {
-    if (!isValidMove(game, from_vial, to_vial))
+    if (!is_valid_move(game, from_vial, to_vial))
         return false;
 
     Vial *from = &game->vials[from_vial];
@@ -206,7 +206,7 @@ bool makeMove(
 
     game->score += 10 * group_size;
 
-    if (checkWinCondition(game)) {
+    if (check_win_condition(game)) {
         game->is_won = true;
         game->is_game_over = true;
     }
@@ -219,7 +219,7 @@ bool makeMove(
 }
 
 /* GET HINT */
-bool getHint(
+bool get_hint(
     const GameState *game,
     int *from_vial,
     int *to_vial
@@ -241,7 +241,7 @@ bool getHint(
 
             if (
                 game->vials[to].top_idx >= 0 &&
-                isValidMove(game, from, to)
+                is_valid_move(game, from, to)
             ) {
                 *from_vial = from;
                 *to_vial = to;
@@ -257,7 +257,7 @@ bool getHint(
         for (int to = 0; to < game->num_vials; to++) {
 
             if (game->vials[to].top_idx == -1 &&
-                isValidMove(game, from, to)) {
+                is_valid_move(game, from, to)) {
 
                 *from_vial = from;
                 *to_vial = to;
@@ -271,7 +271,7 @@ bool getHint(
 }
 
 /* SAVE UNDO STATE */
-void saveUndoState(
+void save_undo_state(
     const GameState *game,
     UndoState *undo
 )
@@ -295,7 +295,7 @@ void saveUndoState(
 }
 
 /* UNDO MOVE */
-bool undoMove(
+bool undo_move(
     GameState *game,
     UndoState *undo
 )
@@ -321,7 +321,7 @@ bool undoMove(
 }
 
 /* GRANT POWER-UP */
-void grantPowerup(GameState *game)
+void grant_powerup(GameState *game)
 {
     if (!game)
         return;
