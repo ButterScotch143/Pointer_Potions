@@ -1,5 +1,5 @@
-POINTER POTIONS - RAYLIB VERSION
-================================
+POINTER POTIONS
+===============
 
 Requirements
 ------------
@@ -12,9 +12,7 @@ Build
 -----
 Open the MSYS2 UCRT64 terminal in this project folder and run:
 
-gcc main.c game.c ui.c storage.c -o Pointer_Potions.exe -std=c99 -Wall -Wextra -I/ucrt64/include -L/ucrt64/lib -lraylib -lopengl32 -lgdi32 -lwinmm
-
-Run
+gcc main.c game.c ui.c storage.c host.c -o Pointer_Potions.exe -std=c99 -Wall -Wextra -I/ucrt64/include -L/ucrt64/lib -lraylib -lopengl32 -lgdi32 -lwinmm
 ---
 ./Pointer_Potions.exe
 
