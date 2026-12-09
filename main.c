@@ -36,6 +36,7 @@ int main(void)
     ScreenState screen = SCREEN_MENU;
 
     int cutscenePage = 0;
+    bool finaleCutscene = false;
 
     int selectedVial = -1;
     int hintFrom = -1;
@@ -191,7 +192,7 @@ int main(void)
         // Intro cutscene
         else if (screen == SCREEN_CUTSCENE)
         {
-            UIAction action = draw_cutscene(cutscenePage);
+            UIAction action = draw_cutscene(cutscenePage, finaleCutscene);
 
             if (action == UI_CUTSCENE_NEXT)
             {
@@ -524,7 +525,16 @@ int main(void)
 
                 save_game_state(&game, saveFile);
 
-                screen = SCREEN_GAME;
+                if (nextLevel == MAX_LEVELS)
+                {
+                    finaleCutscene = true;
+                    cutscenePage = 0;
+                    screen = SCREEN_CUTSCENE;
+                }
+                else
+                {
+                    screen = SCREEN_GAME;
+                }
             }
             else if (action == UI_MENU)
             {

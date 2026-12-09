@@ -20,7 +20,7 @@ typedef enum {
     UI_CONFIRM_RIDDLE,
     UI_SKIP_RIDDLE,
     UI_RIDDLE_WRONG,
-    UI_STORY_NEXT,   // I added these
+    UI_STORY_NEXT,
     UI_STORY_SKIP,
 
     UI_CUTSCENE_PREV,
@@ -41,7 +41,7 @@ void draw_end_screen(const GameState *game);
 void draw_riddle_screen(int selected_answer, const char *feedback);
 int get_clicked_vial(const GameState *game);
 UIAction get_menu_action(void);
-UIAction draw_cutscene(int page);
+UIAction draw_cutscene(int page, bool finale);
 UIAction get_game_action(void);
 UIAction get_end_action(bool won);
 UIAction get_riddle_action(int *selected_answer);

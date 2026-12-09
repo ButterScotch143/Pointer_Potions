@@ -25,12 +25,25 @@ static bool titleArtLoaded = false;
 static Texture2D cutsceneTex[CUTSCENE_PAGES];
 static bool cutsceneLoaded = false;
 
-static const char *cutsceneText[CUTSCENE_PAGES] = {
-    "It was a quiet, peaceful night...",
-    "Inside a tower, a wizard was busy with their work...",
-    "They were experimenting with different magical recipes for their potions.",
-    "Everything was going smoothly, until...",
-    ""
+static Texture2D finaleTex[CUTSCENE_PAGES];
+static bool finaleLoaded = false;
+
+//cutscene dialogue
+static const char *cutsceneText[2][CUTSCENE_PAGES] = {
+    {   // intro
+        "It was a quiet, peaceful night...",
+        "Inside a tower, a wizard was busy with their work...",
+        "They were experimenting with different magical recipes for their potions.",
+        "Everything was going smoothly, until...",
+        ""
+    },
+    {   // before lvl 5
+        "Ugh, not again! A magic spell suddenly triggered in one of the vials..",
+        "...what in the world? Why is the potion creating a summoning circle?",
+        "What?! A demon?!",
+        "Why on earth did that spell summon a demon?! This isn't supposed to happen!!!",
+        "There's no choice... the wizard must fight the demon using their potions!"
+    }
 };
 
 /* -------------------------------------------------
@@ -1014,31 +1027,35 @@ int get_clicked_vial(const GameState *game)
 }
 
 /* -------------------------------------------------
-   INTRODUCTION CUTSCENE
+   CUTSCENES
 ------------------------------------------------- */
-UIAction draw_cutscene(int page)
+UIAction draw_cutscene(int page, bool finale)
 {
-    if (!cutsceneLoaded)
+    Texture2D *tex     = finale ? finaleTex : cutsceneTex;
+    bool *loaded       = finale ? &finaleLoaded : &cutsceneLoaded;
+    const char *folder = finale ? "finaleCutscene" : "introCutscene";
+
+    if (!*loaded)
     {
         for (int i = 0; i < CUTSCENE_PAGES; i++)
         {
             char path[128];
-            sprintf(path, "DrawnAssets/introCutscene/introCutscene_%02d.png", i + 1);
-            cutsceneTex[i] = LoadTexture(path);
-            SetTextureFilter(cutsceneTex[i], TEXTURE_FILTER_BILINEAR);  // smoother when shrunk
+            sprintf(path, "DrawnAssets/%s/%s_%02d.png", folder, folder, i + 1);
+            tex[i] = LoadTexture(path);
+            SetTextureFilter(tex[i], TEXTURE_FILTER_BILINEAR);
         }
-        cutsceneLoaded = true;
+        *loaded = true;
     }
 
     ClearBackground(BG);
 
     float scale = 0.9f;
-    float imgW  = cutsceneTex[page].width * scale;
+    float imgW  = tex[page].width * scale;
     float imgX  = (SCREEN_W - imgW) / 2.0f;
     float imgY  = 10.0f;
-    DrawTextureEx(cutsceneTex[page], (Vector2){ imgX, imgY }, 0.0f, scale, WHITE);
+    DrawTextureEx(tex[page], (Vector2){ imgX, imgY }, 0.0f, scale, WHITE);
 
-    const char *text = cutsceneText[page];
+    const char *text = cutsceneText[finale ? 1 : 0][page];
     if (text[0] != '\0')
     {
         int fs = 26;
@@ -1057,11 +1074,10 @@ UIAction draw_cutscene(int page)
     if (button((Rectangle){1100, 25, 140, 40}, "SKIP", false))
         result = UI_CUTSCENE_SKIP;
 
-    const char *nextLabel = (page == CUTSCENE_PAGES - 1) ? "BEGIN" : "NEXT";
+    const char *nextLabel = (page == CUTSCENE_PAGES - 1) ? (finale ? "FIGHT!" : "BEGIN") : "NEXT";
     if (button((Rectangle){1100, 655, 140, 40}, nextLabel, true))
         result = UI_CUTSCENE_NEXT;
 
-    // Keyboard shortcuts (ESC is deliberately not used: raylib closes the window on it)
     if (IsKeyPressed(KEY_RIGHT) || IsKeyPressed(KEY_SPACE) || IsKeyPressed(KEY_ENTER))
         result = UI_CUTSCENE_NEXT;
     if (page > 0 && IsKeyPressed(KEY_LEFT))
