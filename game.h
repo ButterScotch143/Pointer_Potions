@@ -37,7 +37,6 @@ typedef struct {
 } GameState;
 
 /* UNDO SYSTEM */
-
 typedef struct {
     Vial vials[MAX_VIALS];
 
@@ -49,9 +48,8 @@ typedef struct {
     bool valid;
 } UndoState;
 
-
 /* GAME FUNCTIONS */
-int getLevelMoveLimit(int level);
+int get_level_move_limit(int level);
 
 void init_game(GameState *game, int level);
 
