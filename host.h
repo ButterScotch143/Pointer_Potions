@@ -3,6 +3,7 @@
 
 #include "raylib.h"
 
+/* HOST MOOD */
 typedef enum {
     HOST_IDLE,
     HOST_HAPPY,
@@ -10,17 +11,24 @@ typedef enum {
     HOST_VICTORY
 } HostMood;
 
+/* HOST STRUCTURE */
 typedef struct {
     HostMood mood;
-    char currentComment[96];
-    float commentDisplayTimer;
+    char current_comment[96];
+    float comment_display_timer;
     Vector2 position;
-    float slideInY;
+    float slide_in_y;
 } HostActor;
 
+/* HOST FUNCTIONS */
 void init_host(HostActor *host, float x, float y);
 void update_host(HostActor *host, float dt);
 void draw_host(const HostActor *host);
-void set_host_reaction(HostActor *host, HostMood mood, const char *comment);
+
+void set_host_reaction(
+    HostActor *host,
+    HostMood mood,
+    const char *comment
+);
 
 #endif
