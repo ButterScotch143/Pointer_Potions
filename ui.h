@@ -4,6 +4,7 @@
 #include "raylib.h"
 #include "game.h"
 
+/* UI ACTIONS */
 typedef enum {
     UI_NONE,
     UI_NEW_GAME,
@@ -20,28 +21,46 @@ typedef enum {
     UI_CONFIRM_RIDDLE,
     UI_SKIP_RIDDLE,
     UI_RIDDLE_WRONG,
-    UI_STORY_NEXT,
-    UI_STORY_SKIP,
-
     UI_CUTSCENE_PREV,
     UI_CUTSCENE_NEXT,
     UI_CUTSCENE_SKIP
 } UIAction;
 
+/* CUTSCENE SETTINGS */
 #define CUTSCENE_PAGES 5
+#define CUTSCENE_INTRO 0
+#define CUTSCENE_FINALE 1
+#define NUM_CUTSCENES 2
 
-void unload_asset_art(void);
+/* UI FUNCTIONS */
+void unload_title_art(void);
 void select_random_riddle(void);
+
 void draw_main_menu(void);
 void draw_instructions(void);
-void draw_game_screen(const GameState *game, int selected_vial,
-                    int hint_from, int hint_to, const char *message,
-                    float animation_progress, int anim_from, int anim_to);
+
+void draw_game_screen(
+    const GameState *game,
+    int selected_vial,
+    int hint_from,
+    int hint_to,
+    const char *message,
+    float animation_progress,
+    int anim_from,
+    int anim_to
+);
+
 void draw_end_screen(const GameState *game);
-void draw_riddle_screen(int selected_answer, const char *feedback);
+
+void draw_riddle_screen(
+    int selected_answer,
+    const char *feedback
+);
+
 int get_clicked_vial(const GameState *game);
+
 UIAction get_menu_action(void);
-UIAction draw_cutscene(int page, bool finale);
+UIAction draw_cutscene(int cutscene, int page);
 UIAction get_game_action(void);
 UIAction get_end_action(bool won);
 UIAction get_riddle_action(int *selected_answer);
