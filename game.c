@@ -1,3 +1,4 @@
+
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
@@ -15,10 +16,11 @@ static const int LEVEL_MOVES[MAX_LEVELS] = {
     10, 20, 25, 30, 35
 };
 
-int getLevelMoveLimit(int level)
+int get_level_move_limit(int level)
 {
     if (level < 1) level = 1;
     if (level > MAX_LEVELS) level = MAX_LEVELS;
+
     return LEVEL_MOVES[level - 1];
 }
 
@@ -57,7 +59,6 @@ void init_game(GameState *game, int level)
     }
 
     int liquid[MAX_VIALS * VIAL_CAPACITY];
-
     int count = game->num_colors * VIAL_CAPACITY;
 
     for (int i = 0; i < game->num_colors; i++) {
@@ -145,21 +146,21 @@ bool check_win_condition(const GameState *game)
     int completed_vials = 0;
 
     for (int i = 0; i < game->num_vials; i++) {
-        const Vial *v = &game->vials[i];
+        const Vial *vial = &game->vials[i];
 
-        if (v->top_idx == -1)
+        if (vial->top_idx == -1)
             continue;
 
-        if (v->top_idx != VIAL_CAPACITY - 1)
+        if (vial->top_idx != VIAL_CAPACITY - 1)
             return false;
 
-        int color = v->slots[0];
+        int color = vial->slots[0];
 
         if (color < 1 || color > game->num_colors)
             return false;
 
         for (int j = 1; j < VIAL_CAPACITY; j++) {
-            if (v->slots[j] != color)
+            if (vial->slots[j] != color)
                 return false;
         }
 
@@ -196,14 +197,12 @@ bool make_move(
         int value = from->slots[from->top_idx];
 
         from->top_idx--;
-
         to->top_idx++;
 
         to->slots[to->top_idx] = value;
     }
 
     game->moves_remaining--;
-
     game->score += 10 * group_size;
 
     if (check_win_condition(game)) {
@@ -231,11 +230,9 @@ bool get_hint(
     if (game->is_game_over)
         return false;
 
-    // First preference: combine matching colors.
+    /* First preference: combine matching colors. */
     for (int from = 0; from < game->num_vials; from++) {
-
         for (int to = 0; to < game->num_vials; to++) {
-
             if (from == to)
                 continue;
 
@@ -245,23 +242,20 @@ bool get_hint(
             ) {
                 *from_vial = from;
                 *to_vial = to;
-
                 return true;
             }
         }
     }
 
-    // Second preference: move into an empty vial.
+    /* Second preference: move into an empty vial. */
     for (int from = 0; from < game->num_vials; from++) {
-
         for (int to = 0; to < game->num_vials; to++) {
-
-            if (game->vials[to].top_idx == -1 &&
-                is_valid_move(game, from, to)) {
-
+            if (
+                game->vials[to].top_idx == -1 &&
+                is_valid_move(game, from, to)
+            ) {
                 *from_vial = from;
                 *to_vial = to;
-
                 return true;
             }
         }
@@ -330,8 +324,6 @@ void grant_powerup(GameState *game)
         return;
 
     game->powerups_remaining--;
-
     game->moves_remaining += 5;
-
     game->score += 25;
 }
