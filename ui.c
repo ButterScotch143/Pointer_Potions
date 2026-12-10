@@ -1214,9 +1214,14 @@ static void draw_caption(const char *text, int y)
         CREAM
     );
 }
-
-UIAction draw_cutscene(int cutscene, int page)
+    UIAction draw_cutscene(int cutscene, int page)
 {
+    if (cutscene < 0 || cutscene >= NUM_CUTSCENES)
+        return UI_NONE;
+
+    if (page < 0 || page >= CUTSCENE_PAGES)
+        return UI_NONE;
+
     if (!cutscene_loaded[cutscene])
     {
         for (int i = 0; i < CUTSCENE_PAGES; i++)
