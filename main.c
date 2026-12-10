@@ -781,7 +781,14 @@ int main(void)
         // Intro cutscene
         else if (screen == SCREEN_CUTSCENE)
         {
-            UIAction action = draw_cutscene(cutscenePage, finaleCutscene);
+            int currentCutscene = finaleCutscene
+        ? CUTSCENE_FINALE
+        : CUTSCENE_INTRO;
+
+        UIAction action = draw_cutscene(
+        currentCutscene,
+        cutscenePage
+        );
 
             if (action == UI_CUTSCENE_NEXT)
             {
@@ -1177,7 +1184,7 @@ int main(void)
     // Save before closing
     save_game_state(&game, saveFile);
 
-    unload_asset_art();
+    unload_title_art();
 
     // STOP AND UNLOAD MUSIC
 
