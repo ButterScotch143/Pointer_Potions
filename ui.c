@@ -1,4 +1,3 @@
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
@@ -19,57 +18,43 @@ static const Color UI_GOLD = {239, 190, 91, 255};
 static const Color CREAM = {247, 236, 211, 255};
 static const Color MUTED = {174, 163, 194, 255};
 
-static Texture2D titleArt;
-static bool titleArtLoaded = false;
+static Texture2D title_art;
+static bool title_art_loaded = false;
 
-static Texture2D cutsceneTex[CUTSCENE_PAGES];
-static bool cutsceneLoaded = false;
+static Texture2D cutscene_tex[NUM_CUTSCENES][CUTSCENE_PAGES];
+static bool cutscene_loaded[NUM_CUTSCENES] = { false, false };
 
-static Texture2D finaleTex[CUTSCENE_PAGES];
-static bool finaleLoaded = false;
+static const char *cutscene_folder[NUM_CUTSCENES] = {
+    "introCutscene",
+    "finaleCutscene"
+};
 
-//cutscene dialogue
-static const char *cutsceneText[2][CUTSCENE_PAGES] = {
-    {   // intro
+static const char *cutscene_text[NUM_CUTSCENES][CUTSCENE_PAGES] = {
+    {
         "It was a quiet, peaceful night...",
         "Inside a tower, a wizard was busy with their work...",
         "They were experimenting with different magical recipes for their potions.",
         "Everything was going smoothly, until...",
         ""
     },
-    {   // before lvl 5
-        "Ugh, not again! A magic spell suddenly triggered in one of the vials..",
-        "...what in the world? Why is the potion creating a summoning circle?",
-        "What?! A demon?!",
+    {
+        "While trying to clean up all the potions, a magic spell suddenly triggered in one of the vials!",
+        "What is this... it created a summoning circle on the ceiling...?",
+        "What?! A demon came out of the circle?!",
         "Why on earth did that spell summon a demon?! This isn't supposed to happen!!!",
-        "There's no choice... the wizard must fight the demon using their potions!"
+        "There's no choice... the wizard must fight the demon using spells!"
     }
 };
 
 /* -------------------------------------------------
-   FOR IMAGE ASSETS & CUTSCENES
+   IMAGE ASSETS AND CUTSCENES
 ------------------------------------------------- */
-void unload_asset_art(void)
+
+void unload_title_art(void)
 {
-    if (titleArtLoaded)
-    {
-        UnloadTexture(titleArt);
-        titleArtLoaded = false;
-    }
-
-    if (cutsceneLoaded)
-    {
-        for (int i = 0; i < CUTSCENE_PAGES; i++) UnloadTexture(cutsceneTex[i]);
-        cutsceneLoaded = false;
-    }
-
-    if (finaleLoaded)
-    {
-        for (int i = 0; i < CUTSCENE_PAGES; i++) UnloadTexture(finaleTex[i]);
-        finaleLoaded = false;
-    }
+    if (title_art_loaded)
+        UnloadTexture(title_art);
 }
-
 
 /* -------------------------------------------------
    RIDDLES
@@ -78,7 +63,7 @@ void unload_asset_art(void)
 typedef struct {
     const char *question;
     const char *answers[4];
-    int correctAnswer;
+    int correct_answer;
 } Riddle;
 
 static const Riddle riddles[] = {
@@ -111,8 +96,7 @@ static const Riddle riddles[] = {
         "What goes up but never comes down?",
         {"A balloon", "Smoke", "Your age", "An elevator"},
         2
-    }, 
-    // --- ADD NEW RIDDLES BELOW ---
+    },
     {
         "I speak without a mouth and hear without ears. What am I?",
         {"An echo", "A ghost", "The wind", "A shadow"},
@@ -124,12 +108,12 @@ static const Riddle riddles[] = {
         1
     },
     {
-        "What has cities, but no houses; forests, but no trees; and water, but no fish?",
+        "What has cities, but no houses; forests, but no trees; and\nwater, but no fish?",
         {"A painting", "A dream", "A map", "A globe"},
         2
     },
     {
-        "What can you break, even if you never pick it up or touch it?",
+        "What can you break, even if you never pick it up or touch\nit?",
         {"Glass", "A promise", "Silence", "A record"},
         1
     },
@@ -142,11 +126,11 @@ static const Riddle riddles[] = {
 
 #define RIDDLE_COUNT (sizeof(riddles) / sizeof(riddles[0]))
 
-static int currentRiddle = 0;
+static int current_riddle = 0;
 
 void select_random_riddle(void)
 {
-    currentRiddle = rand() % RIDDLE_COUNT;
+    current_riddle = rand() % RIDDLE_COUNT;
 }
 
 /* -------------------------------------------------
@@ -236,14 +220,14 @@ static bool button(Rectangle r, const char *label, bool highlighted)
     int font = 20;
     int width = MeasureText(label, font);
 
-    Color textColor = highlighted ? BG : CREAM;
+    Color text_color = highlighted ? BG : CREAM;
 
     DrawText(
         label,
         (int)(r.x + (r.width - width) / 2),
         (int)(r.y + (r.height - font) / 2),
         font,
-        textColor
+        text_color
     );
 
     return hover && IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
@@ -267,11 +251,11 @@ static void title_text(const char *subtitle)
         UI_GOLD
     );
 
-    int subWidth = MeasureText(subtitle, 19);
+    int sub_width = MeasureText(subtitle, 19);
 
     DrawText(
         subtitle,
-        (SCREEN_W - subWidth) / 2,
+        (SCREEN_W - sub_width) / 2,
         115,
         19,
         CREAM
@@ -328,7 +312,7 @@ static void draw_vial(
         );
     }
 
-    // Glass body
+    /* Glass body */
     DrawRectangleRounded(
         glass,
         0.18f,
@@ -336,42 +320,42 @@ static void draw_vial(
         (Color){210, 225, 255, 24}
     );
 
-    // Liquid layers
+    /* Liquid layers */
     for (int slot = 0; slot <= vial->top_idx && slot < 4; slot++) {
 
-        float liquidH = 39.0f;
+        float liquid_h = 39.0f;
 
         float lx = x + 8;
-        float ly = y + VIAL_H - 8 - (slot + 1) * liquidH;
+        float ly = y + VIAL_H - 8 - (slot + 1) * liquid_h;
 
         Rectangle liquid = {
             lx,
             ly,
             VIAL_W - 16,
-            liquidH - 2
+            liquid_h - 2
         };
 
-        Color liquidColor = potion_color(vial->slots[slot]);
+        Color liquid_color = potion_color(vial->slots[slot]);
 
         DrawRectangleRounded(
             liquid,
             0.12f,
             8,
-            liquidColor
+            liquid_color
         );
 
-        // Animated liquid surface
+        /* Animated liquid surface */
         if (slot == vial->top_idx) {
 
-            float waveTime = (float)GetTime() * 3.0f;
+            float wave_time = (float)GetTime() * 3.0f;
 
             for (int i = 0; i < 20; i++) {
 
                 float px1 = lx + i * 3.0f;
                 float px2 = px1 + 3.0f;
 
-                float py1 = ly + sinf(waveTime + i * 0.35f) * 2.0f;
-                float py2 = ly + sinf(waveTime + (i + 1) * 0.35f) * 2.0f;
+                float py1 = ly + sinf(wave_time + i * 0.35f) * 2.0f;
+                float py2 = ly + sinf(wave_time + (i + 1) * 0.35f) * 2.0f;
 
                 DrawLineEx(
                     (Vector2){px1, py1},
@@ -381,11 +365,11 @@ static void draw_vial(
                 );
             }
 
-            // Bubbles
+            /* Bubbles */
             DrawCircleV(
                 (Vector2){
-                    lx + 20 + sinf(waveTime) * 5,
-                    ly + 22 + sinf(waveTime * 1.5f) * 5
+                    lx + 20 + sinf(wave_time) * 5,
+                    ly + 22 + sinf(wave_time * 1.5f) * 5
                 },
                 2.5f,
                 Fade(WHITE, 0.45f)
@@ -393,25 +377,25 @@ static void draw_vial(
 
             DrawCircleV(
                 (Vector2){
-                    lx + 45 + cosf(waveTime) * 4,
-                    ly + 12 + cosf(waveTime * 1.3f) * 4
+                    lx + 45 + cosf(wave_time) * 4,
+                    ly + 12 + cosf(wave_time * 1.3f) * 4
                 },
                 2.0f,
                 Fade(WHITE, 0.35f)
             );
         }
 
-        // Liquid reflection
+        /* Liquid reflection */
         DrawRectangle(
             (int)lx + 4,
             (int)ly + 6,
             5,
-            (int)liquidH - 14,
+            (int)liquid_h - 14,
             Fade(WHITE, 0.25f)
         );
     }
 
-    // Glass outline
+    /* Glass outline */
     DrawRectangleRoundedLines(
         glass,
         0.18f,
@@ -427,16 +411,16 @@ static void draw_vial(
         (Color){210, 225, 255, 190}
     );
 
-    // Vial label
+    /* Vial label */
     char label[24];
 
     snprintf(label, sizeof(label), "VIAL %d", index + 1);
 
-    int lw = MeasureText(label, 15);
+    int label_width = MeasureText(label, 15);
 
     DrawText(
         label,
-        (int)(x + (VIAL_W - lw) / 2),
+        (int)(x + (VIAL_W - label_width) / 2),
         (int)(y + VIAL_H + 12),
         15,
         selected ? SKYBLUE : MUTED
@@ -447,28 +431,132 @@ static void draw_vial(
    MAIN MENU
 ------------------------------------------------- */
 
+/* -------------------------------------------------
+   ANIMATED MENU BUBBLES
+------------------------------------------------- */
+
+static void draw_menu_bubbles(void)
+{
+    float time = (float)GetTime();
+
+    for (int i = 0; i < 18; i++)
+    {
+        float radius = 5.0f + (i % 5) * 2.0f;
+
+        float cycle = 5.0f + (i % 4) * 1.2f;
+
+        float phase = fmodf(
+            time + i * 0.83f,
+            cycle
+        );
+
+        float progress = phase / cycle;
+
+        /* FIXED HORIZONTAL POSITIONS */
+        float x = (float)((i * 157 + 83) % SCREEN_W);
+
+        /* FLOATING UPWARD */
+        float y = SCREEN_H + radius -
+            progress * (SCREEN_H + radius * 2.0f);
+
+        Color bubble_color = {
+            140, 190, 255, 75
+        };
+
+        /* DRAW BUBBLE */
+        if (progress < 0.94f)
+        {
+            DrawCircleLines(
+                (int)x,
+                (int)y,
+                radius,
+                bubble_color
+            );
+
+            DrawCircleV(
+                (Vector2){
+                    x - radius * 0.3f,
+                    y - radius * 0.3f
+                },
+                radius * 0.18f,
+                Fade(WHITE, 0.65f)
+            );
+        }
+
+        /* POPPING EFFECT NEAR THE TOP */
+        else
+        {
+            float pop_progress =
+                (progress - 0.94f) / 0.06f;
+
+            float pop_radius =
+                radius * (1.0f + pop_progress * 1.8f);
+
+            DrawCircleLines(
+                (int)x,
+                (int)(radius + 8),
+                pop_radius,
+                Fade(
+                    (Color){140, 190, 255, 255},
+                    1.0f - pop_progress
+                )
+            );
+
+            /* SMALL POP PARTICLES */
+            for (int p = 0; p < 4; p++)
+            {
+                float angle = p * 1.570796f;
+
+                float distance =
+                    pop_progress * radius * 2.0f;
+
+                Vector2 particle = {
+                    x + cosf(angle) * distance,
+                    radius + 8 + sinf(angle) * distance
+                };
+
+                DrawCircleV(
+                    particle,
+                    2.0f * (1.0f - pop_progress),
+                    Fade(WHITE, 1.0f - pop_progress)
+                );
+            }
+        }
+    }
+}
+
 void draw_main_menu(void)
 {
     draw_background();
 
-    if (!titleArtLoaded)
+    draw_menu_bubbles();
+
+    if (!title_art_loaded)
     {
-        titleArt = LoadTexture("DrawnAssets/TitleArt.png");
-        SetTextureFilter(titleArt, TEXTURE_FILTER_BILINEAR);
-        titleArtLoaded = true;
+        title_art = LoadTexture("DrawnAssets/TitleArt.png");
+        SetTextureFilter(title_art, TEXTURE_FILTER_BILINEAR);
+        title_art_loaded = true;
     }
 
     float scale = 0.7f;
-    float artW = titleArt.width * scale;
+    float art_width = title_art.width * scale;
+
     DrawTextureEx(
-        titleArt,
-        (Vector2){ (SCREEN_W - artW) / 2.0f, 12 },
+        title_art,
+        (Vector2){ (SCREEN_W - art_width) / 2.0f, 12 },
         0.0f, scale, WHITE
     );
 
-    const char *sub = "THE ALCHEMY LAB | A LIQUID SORTING PUZZLE";
-    int subW = MeasureText(sub, 19);
-    DrawText(sub, (SCREEN_W - subW) / 2, 190, 19, CREAM);
+    const char *subtitle = "THE ALCHEMY LAB | A LIQUID SORTING PUZZLE";
+    int subtitle_width = MeasureText(subtitle, 19);
+
+    DrawText(
+        subtitle,
+        (SCREEN_W - subtitle_width) / 2,
+        190,
+        19,
+        CREAM
+    );
 
     DrawText(
         "Sort every potion. Master the art of alchemy!",
@@ -479,34 +567,34 @@ void draw_main_menu(void)
 
     float x = 465;
     float y = 280;
-    float w = 350;
-    float h = 58;
+    float width = 350;
+    float height = 58;
     float gap = 16;
 
-    button((Rectangle){x, y, w, h}, "NEW GAME", true);
+    button((Rectangle){x, y, width, height}, "NEW GAME", true);
 
     button(
-        (Rectangle){x, y + (h + gap), w, h},
+        (Rectangle){x, y + (height + gap), width, height},
         "CONTINUE", false
     );
 
     button(
-        (Rectangle){x, y + 2 * (h + gap), w, h},
+        (Rectangle){x, y + 2 * (height + gap), width, height},
         "INSTRUCTIONS", false
     );
 
     button(
-        (Rectangle){x, y + 3 * (h + gap), w, h},
+        (Rectangle){x, y + 3 * (height + gap), width, height},
         "EXIT", false
     );
 
     const char *footer = "A POTION SORTING GAME MADE WITH C AND RAYLIB";
 
-    int fw = MeasureText(footer, 14);
+    int footer_width = MeasureText(footer, 14);
 
     DrawText(
         footer,
-        (SCREEN_W - fw) / 2,
+        (SCREEN_W - footer_width) / 2,
         680,
         14,
         MUTED
@@ -567,7 +655,7 @@ static void draw_liquid_stream(
     float sy,
     float tx,
     float ty,
-    Color liquidColor,
+    Color liquid_color,
     float progress
 )
 {
@@ -578,7 +666,7 @@ static void draw_liquid_stream(
 
     Vector2 previous = {sx, sy};
 
-    // Curved liquid stream
+    /* Curved liquid stream */
     for (int i = 1; i <= 35; i++) {
 
         float t = (float)i / 35.0f;
@@ -602,7 +690,7 @@ static void draw_liquid_stream(
             previous,
             current,
             thickness,
-            liquidColor
+            liquid_color
         );
 
         DrawLineEx(
@@ -615,7 +703,7 @@ static void draw_liquid_stream(
         previous = current;
     }
 
-    // Moving droplets
+    /* Moving droplets */
     for (int i = 0; i < 12; i++) {
 
         float t = fmodf(
@@ -637,20 +725,20 @@ static void draw_liquid_stream(
 
         float radius = 2.0f + (i % 3);
 
-        DrawCircleV(drop, radius, liquidColor);
+        DrawCircleV(drop, radius, liquid_color);
         DrawCircleV(drop, radius * 0.4f, Fade(WHITE, 0.65f));
     }
 
-    // Splash effect
+    /* Splash effect */
     if (progress > 0.75f) {
 
-        float splashProgress = (progress - 0.75f) / 0.25f;
+        float splash_progress = (progress - 0.75f) / 0.25f;
 
         for (int i = 0; i < 8; i++) {
 
             float angle = i * 0.785398f;
 
-            float distance = splashProgress * 17.0f;
+            float distance = splash_progress * 17.0f;
 
             Vector2 splash = {
                 tx + cosf(angle) * distance,
@@ -659,8 +747,8 @@ static void draw_liquid_stream(
 
             DrawCircleV(
                 splash,
-                2.5f * (1.0f - splashProgress * 0.4f),
-                liquidColor
+                2.5f * (1.0f - splash_progress * 0.4f),
+                liquid_color
             );
         }
     }
@@ -683,7 +771,7 @@ void draw_game_screen(
 {
     draw_background();
 
-    // Header
+    /* Header */
     DrawText("POINTER POTIONS", 45, 25, 30, UI_GOLD);
 
     char header[128];
@@ -706,15 +794,15 @@ void draw_game_screen(
         (Color){111, 94, 143, 180}
     );
 
-    // Game board
+    /* Game board */
     draw_panel((Rectangle){65, 145, 1150, 340});
 
     int n = game->num_vials;
 
     float spacing = get_vial_spacing(n);
-    float startX = get_vial_start_x(n);
+    float start_x = get_vial_start_x(n);
 
-    // Draw all vials
+    /* Draw all vials */
     for (int i = 0; i < n; i++) {
 
         bool hinted =
@@ -723,14 +811,14 @@ void draw_game_screen(
         draw_vial(
             &game->vials[i],
             i,
-            startX + i * (VIAL_W + spacing),
+            start_x + i * (VIAL_W + spacing),
             VIAL_Y,
             i == selected_vial,
             hinted
         );
     }
 
-    // Realistic liquid pouring
+    /* Realistic liquid pouring */
     if (
         animation_progress > 0.0f &&
         anim_from >= 0 &&
@@ -739,10 +827,10 @@ void draw_game_screen(
         anim_to < n
     )
     {
-        float sx = startX +
+        float sx = start_x +
             anim_from * (VIAL_W + spacing) + VIAL_W / 2;
 
-        float tx = startX +
+        float tx = start_x +
             anim_to * (VIAL_W + spacing) + VIAL_W / 2;
 
         float direction = (tx > sx) ? 1.0f : -1.0f;
@@ -751,35 +839,35 @@ void draw_game_screen(
 
         if (top >= 0 && top < VIAL_CAPACITY) {
 
-            Color liquidColor = potion_color(
+            Color liquid_color = potion_color(
                 game->vials[anim_from].slots[top]
             );
 
-            float sourceX = sx + direction * 20.0f;
-            float sourceY = VIAL_Y + 8.0f;
+            float source_x = sx + direction * 20.0f;
+            float source_y = VIAL_Y + 8.0f;
 
-            float targetX = tx - direction * 5.0f;
-            float targetY = VIAL_Y + 12.0f;
+            float target_x = tx - direction * 5.0f;
+            float target_y = VIAL_Y + 12.0f;
 
             draw_liquid_stream(
-                sourceX,
-                sourceY,
-                targetX,
-                targetY,
-                liquidColor,
+                source_x,
+                source_y,
+                target_x,
+                target_y,
+                liquid_color,
                 animation_progress
             );
         }
     }
 
-    // Instructions / feedback
+    /* Instructions and feedback */
     if (message && message[0]) {
 
-        int mw = MeasureText(message, 19);
+        int message_width = MeasureText(message, 19);
 
         DrawText(
             message,
-            (SCREEN_W - mw) / 2,
+            (SCREEN_W - message_width) / 2,
             505,
             19,
             UI_GOLD
@@ -790,46 +878,54 @@ void draw_game_screen(
         const char *instruction =
             "SELECT A SOURCE VIAL, THEN A DESTINATION VIAL";
 
-        int iw = MeasureText(instruction, 18);
+        int instruction_width = MeasureText(instruction, 18);
 
         DrawText(
             instruction,
-            (SCREEN_W - iw) / 2,
+            (SCREEN_W - instruction_width) / 2,
             505,
             18,
             MUTED
         );
     }
 
-    // Control buttons
+    /* Control buttons */
     float bx = 179;
     float by = 565;
-    float bw = 170;
-    float bh = 55;
+    float button_width = 170;
+    float button_height = 55;
     float gap = 18;
 
-    button((Rectangle){bx, by, bw, bh}, "HINT", false);
-
     button(
-        (Rectangle){bx + (bw + gap), by, bw, bh},
-        "UNDO", false
-    );
-
-    bool canUsePowerup = (game->powerups_remaining > 0);
-   button(
-    (Rectangle){bx + 2 * (bw + gap), by, bw, bh},
-    canUsePowerup ? "POWER-UP" : "LOCKED",
-    canUsePowerup // Un-highlights the gold button when 0 left
-   );
-
-    button(
-        (Rectangle){bx + 3 * (bw + gap), by, bw, bh},
-        "RESTART", false
+        (Rectangle){bx, by, button_width, button_height},
+        "HINT",
+        false
     );
 
     button(
-        (Rectangle){bx + 4 * (bw + gap), by, bw, bh},
-        "MENU", false
+        (Rectangle){bx + (button_width + gap), by, button_width, button_height},
+        "UNDO",
+        false
+    );
+
+    bool can_use_powerup = (game->powerups_remaining > 0);
+
+    button(
+        (Rectangle){bx + 2 * (button_width + gap), by, button_width, button_height},
+        can_use_powerup ? "POWER-UP" : "LOCKED",
+        can_use_powerup
+    );
+
+    button(
+        (Rectangle){bx + 3 * (button_width + gap), by, button_width, button_height},
+        "RESTART",
+        false
+    );
+
+    button(
+        (Rectangle){bx + 4 * (button_width + gap), by, button_width, button_height},
+        "MENU",
+        false
     );
 
     DrawText(
@@ -858,31 +954,31 @@ void draw_end_screen(const GameState *game)
         ? "Every potion has found its proper color."
         : "You ran out of moves. Try another mixture.";
 
-    int w = MeasureText(line, 21);
+    int width = MeasureText(line, 21);
 
     DrawText(
         line,
-        (SCREEN_W - w) / 2,
+        (SCREEN_W - width) / 2,
         250,
         21,
         CREAM
     );
 
-    char score[80];
+    char score_text[80];
 
     snprintf(
-        score,
-        sizeof(score),
+        score_text,
+        sizeof(score_text),
         "LEVEL %d       SCORE %d",
         game->level,
         game->score
     );
 
-    int sw = MeasureText(score, 22);
+    int score_width = MeasureText(score_text, 22);
 
     DrawText(
-        score,
-        (SCREEN_W - sw) / 2,
+        score_text,
+        (SCREEN_W - score_width) / 2,
         310,
         22,
         UI_GOLD
@@ -933,7 +1029,7 @@ void draw_riddle_screen(
 
     draw_panel((Rectangle){230, 180, 820, 400});
 
-    const Riddle *riddle = &riddles[currentRiddle];
+    const Riddle *riddle = &riddles[current_riddle];
 
     DrawText(
         riddle->question,
@@ -983,11 +1079,11 @@ void draw_riddle_screen(
 
     if (feedback && feedback[0]) {
 
-        int fw = MeasureText(feedback, 19);
+        int feedback_width = MeasureText(feedback, 19);
 
         DrawText(
             feedback,
-            (SCREEN_W - fw) / 2,
+            (SCREEN_W - feedback_width) / 2,
             525,
             19,
             UI_GOLD
@@ -1018,12 +1114,12 @@ int get_clicked_vial(const GameState *game)
     int n = game->num_vials;
 
     float spacing = get_vial_spacing(n);
-    float startX = get_vial_start_x(n);
+    float start_x = get_vial_start_x(n);
 
     for (int i = 0; i < n; i++) {
 
         Rectangle r = {
-            startX + i * (VIAL_W + spacing) - 8,
+            start_x + i * (VIAL_W + spacing) - 8,
             VIAL_Y - 8,
             VIAL_W + 16,
             VIAL_H + 36
@@ -1045,57 +1141,174 @@ int get_clicked_vial(const GameState *game)
 /* -------------------------------------------------
    CUTSCENES
 ------------------------------------------------- */
-UIAction draw_cutscene(int page, bool finale)
-{
-    Texture2D *tex     = finale ? finaleTex : cutsceneTex;
-    bool *loaded       = finale ? &finaleLoaded : &cutsceneLoaded;
-    const char *folder = finale ? "finaleCutscene" : "introCutscene";
 
-    if (!*loaded)
+static void draw_caption(const char *text, int y)
+{
+    int font_size = 26;
+    int max_width = 1100;
+    int text_width = MeasureText(text, font_size);
+
+    if (text_width <= max_width)
+    {
+        DrawText(
+            text,
+            (SCREEN_W - text_width) / 2,
+            y,
+            font_size,
+            CREAM
+        );
+        return;
+    }
+
+    int length = (int)strlen(text);
+    int split = -1;
+    int best_distance = length;
+
+    for (int i = 0; i < length; i++)
+    {
+        if (text[i] != ' ')
+            continue;
+
+        int distance = i - length / 2;
+
+        if (distance < 0)
+            distance = -distance;
+
+        if (distance < best_distance) {
+            best_distance = distance;
+            split = i;
+        }
+    }
+
+    if (split < 0)
+    {
+        DrawText(
+            text,
+            (SCREEN_W - text_width) / 2,
+            y,
+            font_size,
+            CREAM
+        );
+        return;
+    }
+
+    char line1[256];
+
+    snprintf(line1, sizeof(line1), "%.*s", split, text);
+
+    const char *line2 = text + split + 1;
+
+    DrawText(
+        line1,
+        (SCREEN_W - MeasureText(line1, font_size)) / 2,
+        y,
+        font_size,
+        CREAM
+    );
+
+    DrawText(
+        line2,
+        (SCREEN_W - MeasureText(line2, font_size)) / 2,
+        y + font_size + 6,
+        font_size,
+        CREAM
+    );
+}
+
+UIAction draw_cutscene(int cutscene, int page)
+{
+    if (!cutscene_loaded[cutscene])
     {
         for (int i = 0; i < CUTSCENE_PAGES; i++)
         {
-            char path[128];
-            sprintf(path, "DrawnAssets/%s/%s_%02d.png", folder, folder, i + 1);
-            tex[i] = LoadTexture(path);
-            SetTextureFilter(tex[i], TEXTURE_FILTER_BILINEAR);
+            char path[160];
+
+            sprintf(
+                path,
+                "DrawnAssets/%s/%s_%02d.png",
+                cutscene_folder[cutscene],
+                cutscene_folder[cutscene],
+                i + 1
+            );
+
+            cutscene_tex[cutscene][i] = LoadTexture(path);
+
+            SetTextureFilter(
+                cutscene_tex[cutscene][i],
+                TEXTURE_FILTER_BILINEAR
+            );
         }
-        *loaded = true;
+
+        cutscene_loaded[cutscene] = true;
     }
 
     ClearBackground(BG);
 
-    float scale = 0.9f;
-    float imgW  = tex[page].width * scale;
-    float imgX  = (SCREEN_W - imgW) / 2.0f;
-    float imgY  = 10.0f;
-    DrawTextureEx(tex[page], (Vector2){ imgX, imgY }, 0.0f, scale, WHITE);
+    Texture2D texture = cutscene_tex[cutscene][page];
 
-    const char *text = cutsceneText[finale ? 1 : 0][page];
-    if (text[0] != '\0')
-    {
-        int fs = 26;
-        int tw = MeasureText(text, fs);
-        DrawText(text, (SCREEN_W - tw) / 2, 595, fs, CREAM);
-    }
+    float scale = 0.8f;
+    float image_x = (SCREEN_W - texture.width * scale) / 2.0f;
+    float image_y = 10.0f;
 
-    const char *counter = TextFormat("%d / %d", page + 1, CUTSCENE_PAGES);
-    DrawText(counter, (SCREEN_W - MeasureText(counter, 14)) / 2, 703, 14, MUTED);
+    DrawTextureEx(
+        texture,
+        (Vector2){image_x, image_y},
+        0.0f,
+        scale,
+        WHITE
+    );
+
+    const char *caption = cutscene_text[cutscene][page];
+
+    if (caption[0] != '\0')
+        draw_caption(caption, 582);
+
+    const char *counter = TextFormat(
+        "%d / %d",
+        page + 1,
+        CUTSCENE_PAGES
+    );
+
+    DrawText(
+        counter,
+        (SCREEN_W - MeasureText(counter, 14)) / 2,
+        703,
+        14,
+        MUTED
+    );
 
     UIAction result = UI_NONE;
 
-    if (page > 0 && button((Rectangle){40, 655, 140, 40}, "BACK", false))
+    if (
+        page > 0 &&
+        button((Rectangle){40, 655, 140, 40}, "BACK", false)
+    ) {
         result = UI_CUTSCENE_PREV;
+    }
 
-    if (button((Rectangle){1100, 25, 140, 40}, "SKIP", false))
+    const char *next_label =
+        (page == CUTSCENE_PAGES - 1) ? "BEGIN" : "NEXT";
+
+    if (
+        button((Rectangle){1100, 655, 140, 40}, next_label, true)
+    ) {
+        result = UI_CUTSCENE_NEXT;
+    }
+
+    if (
+        button((Rectangle){1100, 25, 140, 40}, "SKIP", false)
+    ) {
         result = UI_CUTSCENE_SKIP;
+    }
 
-    const char *nextLabel = (page == CUTSCENE_PAGES - 1) ? (finale ? "FIGHT!" : "BEGIN") : "NEXT";
-    if (button((Rectangle){1100, 655, 140, 40}, nextLabel, true))
+    if (
+        IsKeyPressed(KEY_RIGHT) ||
+        IsKeyPressed(KEY_SPACE) ||
+        IsKeyPressed(KEY_ENTER)
+    ) {
         result = UI_CUTSCENE_NEXT;
+    }
 
-    if (IsKeyPressed(KEY_RIGHT) || IsKeyPressed(KEY_SPACE) || IsKeyPressed(KEY_ENTER))
-        result = UI_CUTSCENE_NEXT;
     if (page > 0 && IsKeyPressed(KEY_LEFT))
         result = UI_CUTSCENE_PREV;
 
@@ -1110,21 +1323,42 @@ UIAction get_menu_action(void)
 {
     float x = 465;
     float y = 280;
-    float w = 350;
-    float h = 58;
+    float width = 350;
+    float height = 58;
     float gap = 16;
 
-    if (button((Rectangle){x, y, w, h}, "NEW GAME", true))
+    if (button((Rectangle){x, y, width, height}, "NEW GAME", true))
         return UI_NEW_GAME;
 
-    if (button((Rectangle){x, y + (h + gap), w, h}, "CONTINUE", false))
+    if (
+        button(
+            (Rectangle){x, y + (height + gap), width, height},
+            "CONTINUE",
+            false
+        )
+    ) {
         return UI_CONTINUE;
+    }
 
-    if (button((Rectangle){x, y + 2 * (h + gap), w, h}, "INSTRUCTIONS", false))
+    if (
+        button(
+            (Rectangle){x, y + 2 * (height + gap), width, height},
+            "INSTRUCTIONS",
+            false
+        )
+    ) {
         return UI_INSTRUCTIONS;
+    }
 
-    if (button((Rectangle){x, y + 3 * (h + gap), w, h}, "EXIT", false))
+    if (
+        button(
+            (Rectangle){x, y + 3 * (height + gap), width, height},
+            "EXIT",
+            false
+        )
+    ) {
         return UI_EXIT;
+    }
 
     return UI_NONE;
 }
@@ -1137,24 +1371,59 @@ UIAction get_game_action(void)
 {
     float bx = 179;
     float by = 565;
-    float bw = 170;
-    float bh = 55;
+    float button_width = 170;
+    float button_height = 55;
     float gap = 18;
 
-    if (button((Rectangle){bx, by, bw, bh}, "HINT", false))
+    if (
+        button(
+            (Rectangle){bx, by, button_width, button_height},
+            "HINT",
+            false
+        )
+    ) {
         return UI_HINT;
+    }
 
-    if (button((Rectangle){bx + (bw + gap), by, bw, bh}, "UNDO", false))
+    if (
+        button(
+            (Rectangle){bx + (button_width + gap), by, button_width, button_height},
+            "UNDO",
+            false
+        )
+    ) {
         return UI_UNDO;
+    }
 
-    if (button((Rectangle){bx + 2 * (bw + gap), by, bw, bh}, "POWER-UP", true))
+    if (
+        button(
+            (Rectangle){bx + 2 * (button_width + gap), by, button_width, button_height},
+            "POWER-UP",
+            true
+        )
+    ) {
         return UI_POWERUP;
+    }
 
-    if (button((Rectangle){bx + 3 * (bw + gap), by, bw, bh}, "RESTART", false))
+    if (
+        button(
+            (Rectangle){bx + 3 * (button_width + gap), by, button_width, button_height},
+            "RESTART",
+            false
+        )
+    ) {
         return UI_RESTART;
+    }
 
-    if (button((Rectangle){bx + 4 * (bw + gap), by, bw, bh}, "MENU", false))
+    if (
+        button(
+            (Rectangle){bx + 4 * (button_width + gap), by, button_width, button_height},
+            "MENU",
+            false
+        )
+    ) {
         return UI_MENU;
+    }
 
     return UI_NONE;
 }
@@ -1167,20 +1436,48 @@ UIAction get_end_action(bool won)
 {
     if (won) {
 
-        if (button((Rectangle){465, 380, 350, 55}, "NEXT LEVEL", true))
+        if (
+            button(
+                (Rectangle){465, 380, 350, 55},
+                "NEXT LEVEL",
+                true
+            )
+        ) {
             return UI_NEXT_LEVEL;
+        }
 
-        if (button((Rectangle){465, 450, 350, 55}, "REPLAY LEVEL", false))
+        if (
+            button(
+                (Rectangle){465, 450, 350, 55},
+                "REPLAY LEVEL",
+                false
+            )
+        ) {
             return UI_RESTART;
+        }
 
     } else {
 
-        if (button((Rectangle){465, 410, 350, 55}, "TRY AGAIN", true))
+        if (
+            button(
+                (Rectangle){465, 410, 350, 55},
+                "TRY AGAIN",
+                true
+            )
+        ) {
             return UI_RESTART;
+        }
     }
 
-    if (button((Rectangle){465, 535, 350, 55}, "MAIN MENU", false))
+    if (
+        button(
+            (Rectangle){465, 535, 350, 55},
+            "MAIN MENU",
+            false
+        )
+    ) {
         return UI_MENU;
+    }
 
     return UI_NONE;
 }
@@ -1202,25 +1499,31 @@ UIAction get_riddle_action(int *selected_answer)
 
         for (int i = 0; i < 4; i++) {
 
-            if (CheckCollisionPointRec(
-                GetMousePosition(),
-                answers[i]
-            )) {
+            if (
+                CheckCollisionPointRec(
+                    GetMousePosition(),
+                    answers[i]
+                )
+            ) {
 
                 *selected_answer = i;
 
-                return (i == riddles[currentRiddle].correctAnswer)
+                return (
+                    i == riddles[current_riddle].correct_answer
+                )
                     ? UI_CONFIRM_RIDDLE
                     : UI_RIDDLE_WRONG;
             }
         }
     }
 
-    if (button(
-        (Rectangle){510, 645, 260, 45},
-        "RETURN TO GAME",
-        false
-    )) {
+    if (
+        button(
+            (Rectangle){510, 645, 260, 45},
+            "RETURN TO GAME",
+            false
+        )
+    ) {
         return UI_SKIP_RIDDLE;
     }
 
